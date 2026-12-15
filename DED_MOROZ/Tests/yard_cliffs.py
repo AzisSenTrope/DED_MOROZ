@@ -1,0 +1,55 @@
+def cliffs():
+    for sign in [1,-1]:
+        if sign==-1:
+            yield from reset()
+        x,y,z=sign*2800,-3000,sign*200
+        probe(f"warp survivor {x} {y+1010}")
+        probe(f"warp santa {x} {y+790}")
+        yield from press("Tab")
+        probe("fullbar")
+        yield from look_at(x,y+900)
+        yield from press("Two")
+        yield from wait(.65)
+        assert s["survivor"]["hp"]==100
+        mouse("move",(x,y+1300,0))
+        yield from press("Q")
+        yield from frames(5)
+        assert s["santa"]["dash"] and s["santa"]["pos"][1]<y+900,s["santa"]
+        yield from shot(f"cliff{sign}")
+        yield from left(s["survivor"]["pos"])
+        yield from wait(.7)
+        assert s["survivor"]["hp"]==100 and s["santa"]["route"]
+        yield from until(lambda:s["survivor"]["hp"]==88,"Атака после спуска или подъёма",18)
+        assert abs(s["santa"]["pos"][2]-98)<10
+        note(f"Обрыв {sign} остановил рывок и удар, пройден обход")
+        yield from reset()
+        probe(f"warp santa {sign*1520} {y}")
+        probe(f"warp survivor {sign*1680} {y}")
+        yield from press("Tab")
+        yield from look_at(sign*1600,y)
+        yield from left(s["survivor"]["pos"])
+        yield from until(lambda:s["survivor"]["hp"]==88,"На склоне",2)
+        yield from press("Tab")
+        yield from look_at(sign*1600,y)
+        yield from right(s["santa"]["pos"])
+        yield from until(lambda:s["santa"]["hp"]<100,"Снежок",2)
+        note("Склон допускает контакт и бросок")
+        yield from reset()
+        probe(f"warp santa {sign*1390} {y}")
+        yield from press("Tab")
+        yield from look_at(sign*1600,y)
+        mouse("move",(sign*1750,y,z*.75))
+        yield from press("Q")
+        yield from frames(3)
+        assert s["santa"]["dash"] and abs(s["santa"]["pos"][0]-1850*sign)<15,s["santa"]
+        note("Рывок вдоль пандуса")
+        yield from reset()
+        probe(f"warp survivor {sign*1000} {y}")
+        yield from look_at(x,y)
+        yield from right((x,y,z))
+        yield from frames(5)
+        for offset in (-200,0,200):
+            probe(f"block wall {sign*1200} {y+offset}")
+        yield from until(lambda:abs(s["survivor"]["pos"][0])>3800,"Обход к дальнему въезду",28)
+        yield from until(lambda:near(s["survivor"]["pos"],(x,y)),"Обход",16)
+        note("Смена пандуса после перекрытия")

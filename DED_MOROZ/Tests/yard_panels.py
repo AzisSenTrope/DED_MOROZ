@@ -1,0 +1,46 @@
+def panels():
+    def inspect(name):
+        for w,h in [(1920,1080),(1280,720)]:
+            probe("screen move 640 360")
+            yield from resize(w,h)
+            probe(f"screen move {w//2} {h//2}")
+            yield from frames(5)
+            yield from shot(f"{name}-{w}")
+    yield from inspect("chief")
+    yield from left((0,-200))
+    assert not s["units"] and "WallButton" not in s["hud"]
+    yield from inspect("empty")
+    probe("block hq 200 -1000")
+    yield from frames(20)
+    yield from left((200,-1000,90))
+    yield from frames(4)
+    yield from right((-220,-1250))
+    for _ in range(2):
+        yield from button("HireButton")
+    yield from inspect("production")
+    yield from button("Cancel1")
+    yield from until(lambda:s["fighters"]==1 and near(s["extra"]["pos"],(-220,-1250)), "Сбор")
+    yield from press("SpaceBar")
+    yield from frames(5)
+    yield from left(s["extra"]["pos"])
+    yield from frames(4)
+    yield from inspect("worker")
+    assert "Рабочий" in s["hud"]["Selection"]
+    probe("key LeftShift down")
+    yield from left(s["survivor"]["pos"])
+    probe("key LeftShift up")
+    yield from frames(4)
+    assert s["units"]==2
+    yield from inspect("group")
+    yield from button("Portrait0")
+    assert s["units"]==1
+    yield from press("Tab")
+    yield from inspect("hero")
+    probe("fullbar")
+    probe("hurt santa 40")
+    yield from press("R")
+    yield from inspect("combat")
+    probe("skills")
+    yield from wait(2)
+    yield from inspect("maximum")
+    note("Выбор и производство, группа, портрет, здоровье, опыт и заполненная панель")

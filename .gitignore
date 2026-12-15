@@ -1,0 +1,29 @@
+# Local scratch files and diagnostic snapshots.
+/.local/
+
+# Reproducible Unreal output and local IDE state.
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/Binaries/
+/.vs/
+/*/Intermediate/
+/*/Saved/
+/*/DerivedDataCache/
+/*/Binaries/
+/*/.vs/
+*.sln
+*.slnx
+*.suo
+*.VC.db
+*.VC.opendb
+.DS_Store
+
+# Local credentials.
+/Config/UserEngine.ini
+/*/Config/UserEngine.ini
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
